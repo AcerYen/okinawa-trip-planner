@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>松山大安 3 萬內大套房</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: intro, one-tap sort buttons, a few filters, then a grid of large photo cards. A bottom bar tracks the shortlist. */
+:root {
+  --bg: #faf6ef;
+  --surface: #ffffff;
+  --ink: #2a2622;
+  --muted: #6d655c;
+  --line: #e6ddd0;
+  --accent: #1f6f5c;
+  --accent-ink: #ffffff;
+  --accent-soft: #dff0e9;
+  --warn: #8a5300;
+  --warn-soft: #fbebc9;
+  --star: #e8a800;
+  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1714; --surface: #25211d; --ink: #f0ebe3; --muted: #b0a79b; --line: #3a342d;
+    --accent: #66c4ab; --accent-ink: #10231e; --accent-soft: #1d3a32; --warn: #f0bd62; --warn-soft: #42330f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1714; --surface: #25211d; --ink: #f0ebe3; --muted: #b0a79b; --line: #3a342d;
+  --accent: #66c4ab; --accent-ink: #10231e; --accent-soft: #1d3a32; --warn: #f0bd62; --warn-soft: #42330f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.65; padding-bottom: 88px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 18px 24px; }
+h1 { font-size: 28px; line-height: 1.3; margin: 0 0 8px; text-wrap: balance; }
+.lead { margin: 0 0 20px; color: var(--muted); max-width: 62ch; }
+.how { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 22px; font-size: 15px; color: var(--muted); }
+.how b { color: var(--ink); }
+.panel { display: grid; gap: 14px; margin-bottom: 20px; }
+.panel h2 { font-size: 15px; margin: 0 0 8px; color: var(--muted); font-weight: 500; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.btn:focus-visible, select:focus-visible, a:focus-visible, .star:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.selects { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.selects label { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); }
+select { font: inherit; font-size: 16px; min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+.count { margin: 8px 0 14px; font-size: 15px; color: var(--muted); }
+#list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+.photo { position: relative; aspect-ratio: 16 / 10; background: var(--line); }
+.photo a { display: block; width: 100%; height: 100%; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo .miss { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 14px; color: var(--muted); }
+.photo.fail .miss { display: flex; }
+.photo.fail img { display: none; }
+.stars { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.62); color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 999px; letter-spacing: 1px; }
+.stars em { font-style: normal; color: #ffd45c; }
+.star { position: absolute; top: 10px; right: 10px; min-width: 48px; height: 48px; border-radius: 999px; border: 0; background: rgba(0,0,0,.62); color: #fff; font: inherit; font-size: 15px; cursor: pointer; padding: 0 14px; }
+.star[aria-pressed="true"] { background: var(--star); color: #2a2622; font-weight: 700; }
+.body { padding: 16px 18px 18px; display: grid; gap: 12px; }
+.body h3 { font-size: 18px; line-height: 1.45; margin: 0; }
+.where { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+.price b { font-size: 28px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.price span { font-size: 14px; color: var(--muted); }
+.story { margin: 0; font-size: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 14px; padding: 3px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.note { margin: 0; font-size: 14px; color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+.go { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 500; padding: 0 16px; }
+.go:hover { filter: brightness(1.08); }
+.empty { grid-column: 1 / -1; padding: 40px 0; text-align: center; color: var(--muted); }
+.foot { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); display: grid; gap: 14px; max-width: 70ch; }
+.foot h2 { margin: 0 0 4px; font-size: 15px; color: var(--ink); }
+.foot ul { margin: 0; padding-left: 20px; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 18px; display: none; justify-content: center; gap: 14px; align-items: center; flex-wrap: wrap; z-index: 10; }
+.bar.on { display: flex; }
+.bar p { margin: 0; font-size: 15px; }
+@media (max-width: 420px) { body { font-size: 16px; } h1 { font-size: 24px; } #list { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>松山、大安 3 萬內大套房</h1>
+  <p class="lead">共 <span id="total-n"></span> 間，資料取自 591 租屋網，2026/11/28 晚間逐間確認過仍在刊登。每間都附一張室內照片，可以先在這一頁挑出幾間，再點進 591 看細節。</p>
+
+  <div class="how">
+    <b>怎麼用：</b>先按下面的大按鈕決定排序，再用區域、坪數、預算縮小範圍。喜歡的按照片右上角的「☆ 收藏」，最後按「只看收藏」比較。
+  </div>
+
+  <div class="panel">
+    <div>
+      <h2>想先看哪一種</h2>
+      <div class="seg" id="sorts">
+        <button class="btn" data-sort="score" aria-pressed="true">綜合最推薦</button>
+        <button class="btn" data-sort="total" aria-pressed="false">每月最省</button>
+        <button class="btn" data-sort="ping" aria-pressed="false">空間最大</button>
+        <button class="btn" data-sort="dist" aria-pressed="false">離捷運最近</button>
+      </div>
+    </div>
+    <div>
+      <h2>縮小範圍</h2>
+      <div class="seg" id="areas" style="margin-bottom:12px">
+        <button class="btn" data-area="全部" aria-pressed="true">兩區都看</button>
+        <button class="btn" data-area="松山區" aria-pressed="false">松山區</button>
+        <button class="btn" data-area="大安區" aria-pressed="false">大安區</button>
+        <button class="btn" id="f-elev" aria-pressed="false">只要確定有電梯或 1 樓</button>
+        <button class="btn" id="f-no-loft" aria-pressed="false">不要樓中樓</button>
+      </div>
+      <div class="selects">
+        <label for="f-ping">坪數
+          <select id="f-ping">
+            <option value="0">不限</option>
+            <option value="7">7 坪以上</option>
+            <option value="8" selected>8 坪以上</option>
+            <option value="10">10 坪以上</option>
+            <option value="12">12 坪以上</option>
+          </select>
+        </label>
+        <label for="f-budget">每月總花費
+          <select id="f-budget">
+            <option value="20000">2 萬以內</option>
+            <option value="25000">2.5 萬以內</option>
+            <option value="30000" selected>3 萬以內</option>
+            <option value="99999">不限</option>
+          </select>
+        </label>
+        <button class="btn" id="f-fav" aria-pressed="false">只看收藏 ★ <span id="fav-n">0</span></button>
+      </div>
+    </div>
+  </div>
+
+  <p class="count" id="count" aria-live="polite"></p>
+  <div id="list"></div>
+
+  <div class="foot">
+    <div>
+      <h2>名詞說明</h2>
+      <ul>
+        <li>每月總花費 ＝ 租金 ＋ 591 另列的額外費用（管理費、電費等），不含自付的水電瓦斯。</li>
+        <li>步行時間以每分鐘 80 公尺估算，距離是 591 列表標示的直線距離。</li>
+        <li>綜合推薦看電梯或 1 樓、坪數、離捷運距離、每月花費，樓中樓會降低排名。</li>
+      </ul>
+    </div>
+    <div>
+      <h2>看房前再確認</h2>
+      <ul>
+        <li>「電梯」依 591 列表標籤，請以現場或電話為準。</li>
+        <li>偶爾回台居住，請問房東能否短租、空置期的電費怎麼算。</li>
+        <li>照片是刊登者上傳的封面圖，實際狀況以現場為準；房況可能隨時變動。</li>
+        <li>3 間原本在列表中的物件已下架，這一頁已移除。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <p id="bar-text"></p>
+  <button class="btn" id="bar-show">只看這些</button>
+  <button class="btn" id="bar-clear">清除收藏</button>
+</div>
+
+<script>
+// elev: E = 列表標籤有電梯, T = 只有標題提到電梯, G = 1 樓
+var DATA = [
+ {id:"22349973",img:"https://img1.591.com.tw/house/2026/11/14/179466204116714309.jpg!730x460.water2.jpg",area:"松山區",road:"敦化北路",title:"小巨蛋飯店式大套房",rent:18000,extra:930,ping:8.1,floor:"8F/16F",st:"臺北小巨蛋",dist:137,elev:"E",note:"租金含電費，可短租。"},
+ {id:"22403254",img:"https://img1.591.com.tw/house/2026/11/12/179448997951699208.jpg!730x460.water2.jpg",area:"松山區",road:"敦化北路",title:"近小巨蛋捷運站，含電費",rent:18000,extra:920,ping:9.3,floor:"8F/16F",st:"臺北小巨蛋",dist:159,elev:"E",note:"租金含電費，可短租。"},
+ {id:"22405187",img:"https://img1.591.com.tw/house/2026/11/12/179449665680687302.jpg!730x460.water2.jpg",area:"松山區",road:"敦化北路",title:"小巨蛋旁飯店式管理套房",rent:18000,extra:1250,ping:9.5,floor:"10F/16F",st:"臺北小巨蛋",dist:159,elev:"E",note:"租金含電費，可開伙、可短租。"},
+ {id:"22266728",img:"https://img1.591.com.tw/house/2026/11/22/179532888005020009.jpg!730x460.water2.jpg",area:"松山區",road:"復興北路",title:"中山國中電梯獨立套房",rent:23000,extra:0,ping:7,floor:"2F/6F",st:"中山國中",dist:292,elev:"E",note:"租金含管理費與水電，可短租，押一付一。"},
+ {id:"22377373",img:"https://img1.591.com.tw/house/2025/10/19/176085334710650104.jpg!fit.1000x.water2.jpg",area:"松山區",road:"復興北路427巷（敦北圓頂）",title:"近中山國中高樓採光，有陽台",rent:25000,extra:0,ping:10,floor:"11F/11F",st:"中山國中",dist:330,elev:"E",loft:true,note:"樓中樓，室內有樓梯。"},
+ {id:"22406109",img:"https://img1.591.com.tw/house/2026/11/25/179559294999037702.jpg!730x460.water2.jpg",area:"松山區",road:"八德路四段91巷3弄",title:"南京三民，免爬梯，垃圾代收",rent:17999,extra:0,ping:7,floor:"1F/8F",st:"南京三民",dist:494,elev:"E",note:"1 樓且大樓有電梯，含管理費、水費、網路。"},
+ {id:"22382741",img:"https://img1.591.com.tw/house/2026/08/29/178799075108171300.jpg!730x460.water2.jpg",area:"松山區",road:"八德路二段（漢陽皇家大廈）",title:"雙敦學區，南京復興站",rent:25000,extra:650,ping:8.1,floor:"12F/12F",st:"南京復興",dist:568,elev:"E",note:"可租補。"},
+ {id:"22412843",img:"https://img2.591.com.tw/house/2026/11/26/179569313860296104.jpg!730x460.water2.jpg",area:"松山區",road:"松山路",title:"廣慈捷運，一房一廳，獨立陽台",rent:21998,extra:0,ping:14.7,floor:"2F/6F",st:"廣慈／奉天宮",dist:null,elev:"E",note:"一房一廳格局，垃圾代收。列表未標示捷運距離。"},
+ {id:"22351566",img:"https://img2.591.com.tw/house/2025/12/18/176603478570348402.jpg!730x460.water2.jpg",area:"松山區",road:"八德路四段（寶吉第品大廈）",title:"雙捷運精品獨立套房",rent:27500,extra:1500,ping:9.3,floor:"9F/12F",st:"松山",dist:378,elev:"E",note:"可開伙。"},
+ {id:"22308321",img:"https://img1.591.com.tw/house/2026/09/20/178989431527379108.jpg!730x460.water2.jpg",area:"松山區",road:"八德路四段（尚群大樓）",title:"14 樓一房一廳電梯大樓",rent:23000,extra:1080,ping:13,floor:"14F/14F",st:"松山",dist:203,elev:"T",note:"標題寫明電梯大樓，標籤未列。免仲介，可租補。"},
+ {id:"22410568",img:"https://img2.591.com.tw/house/2026/11/26/179569437858742402.png!730x460.water2.png",area:"松山區",road:"八德路四段",title:"超值大空間，附傢俱",rent:11999,extra:0,ping:11,floor:"7F/12F",st:"國父紀念館",dist:594,elev:"E",note:"標題寫捷運松山 1 分，距離欄為國父紀念館 594 公尺，請確認。"},
+ {id:"22356184",img:"https://img1.591.com.tw/house/2026/07/02/178300772951826403.jpg!730x460.water2.jpg",area:"松山區",road:"南京東路五段",title:"南京三民，格局方正，垃圾代收",rent:16997,extra:500,ping:8,floor:"2F/11F",st:"臺北小巨蛋",dist:657,elev:"E",note:"標題稱近南京三民站。"},
+ {id:"20702204",img:"https://img1.591.com.tw/house/2026/11/15/179474613569320706.png!730x460.water2.png",area:"大安區",road:"復興南路一段",title:"忠孝復興，非分租獨立門戶",rent:25000,extra:950,ping:10,floor:"7F/12F",st:"忠孝復興",dist:404,elev:"E",note:"可開伙，管理佳，家具齊全。"},
+ {id:"20241372",img:"https://img2.591.com.tw/house/2025/12/02/176466575252255905.jpg!730x460.water2.jpg",area:"大安區",road:"復興南路二段",title:"大安站飯店式電梯套房",rent:21500,extra:1300,ping:9.5,floor:"12F/12F",st:"大安",dist:263,elev:"E",note:"租金含水電網路，可短租。"},
+ {id:"21099245",img:"https://img2.591.com.tw/house/2024/07/16/172109501151920309.jpg!730x460.water2.jpg",area:"大安區",road:"復興南路二段",title:"樓下大安站，電梯套房",rent:23500,extra:1300,ping:10,floor:"8F/12F",st:"大安",dist:181,elev:"T",note:"標題寫電梯，標籤未列。與上一筆條件相近，可能同棟。"},
+ {id:"22296386",img:"https://img1.591.com.tw/house/2026/10/27/179308884137670001.jpg!730x460.water2.jpg",area:"大安區",road:"和平東路二段76巷31弄",title:"科技大樓平面大套房，含機械車位",rent:24999,extra:500,ping:16,floor:"2F/6F",st:"科技大樓",dist:596,elev:"E",note:"租金含車位。同棟另有 22296375、22337711。"},
+ {id:"22331608",img:"https://img1.591.com.tw/house/2026/11/11/179438230526501004.jpg!730x460.water2.jpg",area:"大安區",road:"羅斯福路四段24巷",title:"公館站，電梯大樓",rent:23899,extra:0,ping:9.3,floor:"7F/7F",st:"公館",dist:226,elev:"E",note:"含管理費、水費、網路。"},
+ {id:"22385658",img:"https://img2.591.com.tw/house/2024/08/21/172417222357853904.jpg!730x460.water2.jpg",area:"大安區",road:"新生南路三段",title:"公館站，獨立洗衣機，電梯",rent:18000,extra:0,ping:8,floor:"7F/7F",st:"台電大樓",dist:427,elev:"E",note:"可開伙，含水費與網路。"},
+ {id:"18770105",img:"https://img2.591.com.tw/house/2026/11/21/179525564097190209.jpg!730x460.water2.jpg",area:"大安區",road:"復興南路一段",title:"近福華，附中，電梯套房含管",rent:24000,extra:0,ping:8.1,floor:"4F/12F",st:"大安",dist:365,elev:"E",note:"獨立洗衣，台水台電，可開伙。"},
+ {id:"20167726",img:"https://img1.591.com.tw/house/2025/11/26/176413354743954707.jpg!730x460.water2.jpg",area:"大安區",road:"忠孝東路四段49巷4弄",title:"忠孝復興站，保全管理",rent:20000,extra:990,ping:8,floor:"10F/12F",st:"忠孝復興",dist:197,elev:"E",note:"標題寫適合工作室或小型辦公室，請確認可作住宿。"},
+ {id:"22387514",img:"https://img1.591.com.tw/house/2024/04/28/171430382326682502.jpg!730x460.water2.jpg",area:"大安區",road:"復興南路一段79巷",title:"獨立門牌，忠孝SOGO，全天保全",rent:22000,extra:1111,ping:9.9,floor:"3F/16F",st:"忠孝復興",dist:311,elev:"E",note:"屋主直租，可開伙，禁煙寵。"},
+ {id:"22278976",img:"https://img2.591.com.tw/house/2023/12/01/170136882616547603.jpg!730x460.water2.jpg",area:"大安區",road:"敦化南路一段（敦南225）",title:"忠孝敦化口，樓中樓套房",rent:18000,extra:2046,ping:11,floor:"B2/9F",st:"忠孝敦化",dist:158,elev:"E",loft:true,note:"樓中樓，室內有樓梯。額外費用偏高。樓層標示 B2，請確認。"},
+ {id:"22265527",img:"https://img1.591.com.tw/house/2026/10/31/179343727143558602.jpeg!730x460.water2.jpeg",area:"大安區",road:"基隆路二段（敦南小凱悅）",title:"六張犁捷運獨立套房",rent:29500,extra:1580,ping:10,floor:"13F/14F",st:"六張犁",dist:128,elev:"E",loft:true,note:"樓中樓，室內有樓梯。加額外費用後超過 3 萬。"},
+ {id:"22264560",img:"https://img2.591.com.tw/house/2026/10/08/179145011696511209.jpg!730x460.water2.jpg",area:"大安區",road:"信義路四段",title:"大安站，獨立陽台",rent:21998,extra:1000,ping:7,floor:"10F/12F",st:"大安",dist:252,elev:"E",note:"含水電網路，垃圾代收。"},
+ {id:"22357866",img:"https://img2.591.com.tw/house/2026/11/16/179481193743825600.jpg!730x460.water2.jpg",area:"大安區",road:"大安路一段31巷",title:"近忠孝敦化，獨立陽台，垃圾代收",rent:20500,extra:0,ping:7,floor:"6F/7F",st:"忠孝敦化",dist:429,elev:"E",note:"獨立洗衣機，可開伙。"},
+ {id:"22357824",img:"https://img2.591.com.tw/house/2026/11/16/179481160406224000.jpg!730x460.water2.jpg",area:"大安區",road:"敦化南路一段233巷",title:"明曜電梯套房，獨立洗衣機",rent:17000,extra:100,ping:7,floor:"2F/7F",st:"忠孝敦化",dist:178,elev:"E",note:"含管理費與網路，已降價 500 元。"},
+ {id:"22280983",img:"https://img1.591.com.tw/house/2026/09/29/179064586537728002.jpg!730x460.water2.jpg",area:"大安區",road:"仁愛路四段71巷",title:"仁愛圓環拎包套房",rent:25900,extra:800,ping:6.8,floor:"2F/6F",st:"忠孝復興",dist:467,elev:"E",note:"坪數略小於 7 坪。"},
+ {id:"22336556",img:"https://img2.591.com.tw/house/2026/09/18/178973116531625604.jpg!730x460.water2.jpg",area:"大安區",road:"泰順街2巷",title:"台電大樓，師大商圈，小資首選",rent:11499,extra:0,ping:8,floor:"5F/5F",st:"師大綜合大樓附近",dist:139,elev:"E",note:"含管理費、網路、第四台。距離欄為師大綜合大樓。"},
+ {id:"22363225",img:"https://img2.591.com.tw/house/2026/11/17/179489124906206602.jpg!730x460.water2.jpg",area:"大安區",road:"四維路170巷（世界敦南大廈）",title:"敦南精緻，有管理，可馬上入住",rent:27500,extra:0,ping:7.3,floor:"3F/8F",st:"科技大樓",dist:365,elev:"E",note:"有陽台，可開伙。"},
+ {id:"22279799",img:"https://img2.591.com.tw/house/2026/09/29/179066517624649404.jpeg!730x460.water2.jpeg",area:"大安區",road:"建國南路二段11巷（電信華廈）",title:"大安森林公園生活圈，一房一廳",rent:25000,extra:0,ping:15,floor:"7F/7F",st:"大安",dist:343,elev:"E",note:"全新裝潢，家具家電齊全，已降 5,000 元。"},
+ {id:"22302129",img:"https://img2.591.com.tw/house/2026/11/06/179394188612249704.jpg!730x460.water2.jpg",area:"大安區",road:"和平東路三段530巷",title:"麟光站，格局方正，可開伙",rent:11799,extra:0,ping:12,floor:"1F/1F",st:"麟光",dist:433,elev:"G",note:"1 樓免爬樓梯，有陽台，可養寵物。離市中心較遠。"},
+ {id:"22302184",img:"https://img1.591.com.tw/house/2026/11/06/179394229883679804.jpg!730x460.water2.jpg",area:"大安區",road:"和平東路三段606巷",title:"麟光站公車總站，採光通風",rent:9799,extra:0,ping:7,floor:"1F/2F",st:"麟光",dist:601,elev:"G",note:"1 樓，有陽台，可開伙。離市中心較遠。"},
+ {id:"22419480",img:"https://img1.591.com.tw/house/2026/11/28/179579526311583400.jpg!730x460.water2.jpg",area:"大安區",road:"臥龍街",title:"全新聲控智能宅",rent:19800,extra:0,ping:12,floor:"1F/5F",st:"麟光",dist:606,elev:"G",note:"1 樓，屋主直租，含網路。離市中心較遠。"}
+];
+
+function total(d){ return d.rent + (d.extra||0); }
+function topFloor(f){ var m = String(f).match(/\/(\d+)F/); return m ? m[1] : null; }
+function walkMin(d){ return d.dist==null ? null : Math.max(1, Math.round(d.dist/80)); }
+function score(d){
+  var s = d.elev==="E" ? 40 : d.elev==="G" ? 32 : 28;
+  s += d.ping>=12 ? 20 : d.ping>=9 ? 16 : d.ping>=8 ? 12 : d.ping>=7 ? 8 : 4;
+  var m = d.dist;
+  s += m==null ? 8 : m<=200 ? 20 : m<=350 ? 16 : m<=500 ? 12 : m<=650 ? 8 : 4;
+  var t = total(d);
+  s += t<=25000 ? 10 : t<=30000 ? 5 : 0;
+  if (d.loft) s -= 10;
+  return s;
+}
+DATA.forEach(function(d){ d.total = total(d); d.score = score(d); d.walk = walkMin(d); });
+function stars(s){ var n = s>=85 ? 5 : s>=75 ? 4 : s>=65 ? 3 : 2; return '<em>' + '★'.repeat(n) + '</em>' + '☆'.repeat(5-n); }
+
+var state = {area:"全部", elev:false, noloft:false, fav:false, sort:"score"};
+var favs = {};
+try { favs = JSON.parse(localStorage.getItem("rental-favs") || "{}"); } catch(e) { favs = {}; }
+function saveFavs(){ try { localStorage.setItem("rental-favs", JSON.stringify(favs)); } catch(e) {} }
+var $ = function(id){ return document.getElementById(id); };
+function fmt(n){ return n.toLocaleString("en-US"); }
+function favIds(){ return Object.keys(favs).filter(function(k){ return favs[k]; }); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+function story(d){
+  var parts = [];
+  if (d.elev==="G") parts.push("1 樓，出門不用爬樓梯");
+  else if (d.elev==="E") parts.push("在 " + d.floor.split("/")[0].replace("F","") + " 樓，大樓有電梯");
+  else parts.push("在 " + d.floor.split("/")[0].replace("F","") + " 樓，標題寫有電梯");
+  if (d.walk!=null) parts.push("走路約 " + d.walk + " 分鐘到" + d.st + "站");
+  return parts.join("，") + "。";
+}
+function chips(d){
+  var c = [];
+  if (d.elev==="E") c.push(['有電梯', 0]);
+  else if (d.elev==="G") c.push(['1 樓免爬梯', 0]);
+  else c.push(['電梯待確認', 1]);
+  if (d.walk!=null && d.dist<=250) c.push(['離捷運很近', 0]);
+  if (d.ping>=12) c.push(['空間寬敞', 0]);
+  if (d.loft) c.push(['樓中樓，室內要爬樓梯', 1]);
+  if (d.dist==null) c.push(['捷運距離未標示', 1]);
+  else if (d.dist>600) c.push(['離捷運較遠', 1]);
+  if (/^B/.test(d.floor)) c.push(['樓層標示地下室', 1]);
+  if (d.total>30000) c.push(['含額外費用超過 3 萬', 1]);
+  return c.map(function(x){ return '<span class="chip' + (x[1] ? ' warn' : '') + '">' + x[0] + '</span>'; }).join('');
+}
+
+function render(){
+  var minPing = parseFloat($("f-ping").value);
+  var maxTotal = parseInt($("f-budget").value, 10);
+  var rows = DATA.filter(function(d){
+    if (state.area!=="全部" && d.area!==state.area) return false;
+    if (state.elev && d.elev==="T") return false;
+    if (state.noloft && d.loft) return false;
+    if (state.fav && !favs[d.id]) return false;
+    return d.ping >= minPing && d.total <= maxTotal;
+  });
+  rows.sort(function(a,b){
+    if (state.sort==="total") return a.total-b.total;
+    if (state.sort==="ping") return b.ping-a.ping;
+    if (state.sort==="dist") return (a.dist==null?9999:a.dist)-(b.dist==null?9999:b.dist);
+    return b.score-a.score || a.total-b.total;
+  });
+  var label = {score:"綜合推薦", total:"每月花費由低到高", ping:"坪數由大到小", dist:"離捷運由近到遠"}[state.sort];
+  $("count").textContent = "符合條件 " + rows.length + " 間，依「" + label + "」排列";
+
+  $("list").innerHTML = rows.map(function(d){
+    var on = !!favs[d.id];
+    var link = "https://rent.591.com.tw/" + d.id;
+    return '<article class="card">' +
+      '<div class="photo"><a href="' + link + '" target="_blank" rel="noopener" aria-label="開啟 ' + esc(d.title) + ' 的 591 頁面">' +
+        '<img src="' + d.img + '" alt="' + esc(d.title) + ' 室內照片" loading="lazy" referrerpolicy="no-referrer" data-photo></a>' +
+        '<span class="miss">照片載入失敗，請按下方按鈕到 591 查看</span>' +
+        '<span class="stars" title="綜合推薦程度">' + stars(d.score) + '</span>' +
+        '<button class="star" data-fav="' + d.id + '" aria-pressed="' + on + '">' + (on ? '★ 已收藏' : '☆ 收藏') + '</button>' +
+      '</div>' +
+      '<div class="body">' +
+        '<div><h3>' + esc(d.title) + '</h3><p class="where">' + d.area + '・' + esc(d.road) + '</p></div>' +
+        '<div class="price"><b>' + fmt(d.total) + ' 元/月</b><span>' + (d.extra ? '租金 ' + fmt(d.rent) + ' ＋ 另計 ' + fmt(d.extra) : '租金 ' + fmt(d.rent) + '，無另列費用') + '</span></div>' +
+        '<p class="story">' + story(d) + '</p>' +
+        '<div class="chips">' + chips(d) + '</div>' +
+        '<p class="note">' + esc(d.note) + '</p>' +
+        '<div class="facts"><span>' + d.ping + ' 坪</span><span>' + esc(d.floor) + '</span><span>' + (d.dist==null ? '捷運距離未列' : '距' + esc(d.st) + ' ' + d.dist + ' 公尺') + '</span></div>' +
+        '<a class="go" href="' + link + '" target="_blank" rel="noopener">到 591 看完整資訊</a>' +
+      '</div></article>';
+  }).join("") || '<p class="empty">沒有符合的物件，請放寬坪數或預算。</p>';
+
+  var ids = favIds();
+  $("fav-n").textContent = ids.length;
+  var bar = $("bar");
+  if (ids.length) {
+    var t = ids.map(function(id){ var d = DATA.filter(function(x){return x.id===id;})[0]; return d ? d.total : 0; });
+    bar.classList.add("on");
+    $("bar-text").textContent = "已收藏 " + ids.length + " 間，每月總花費 " + fmt(Math.min.apply(null,t)) + " 到 " + fmt(Math.max.apply(null,t)) + " 元";
+  } else { bar.classList.remove("on"); }
+  $("bar-show").setAttribute("aria-pressed", state.fav);
+}
+
+function press(group, btn){ group.querySelectorAll(".btn").forEach(function(b){ b.setAttribute("aria-pressed", b===btn ? "true" : "false"); }); }
+$("sorts").addEventListener("click", function(e){ var b = e.target.closest("[data-sort]"); if(!b) return; state.sort = b.getAttribute("data-sort"); press($("sorts"), b); render(); });
+$("areas").addEventListener("click", function(e){
+  var b = e.target.closest("[data-area]"); if(!b) return;
+  state.area = b.getAttribute("data-area");
+  $("areas").querySelectorAll("[data-area]").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
+  render();
+});
+function toggle(id, key){ $(id).addEventListener("click", function(){ state[key] = !state[key]; this.setAttribute("aria-pressed", state[key]); render(); }); }
+toggle("f-elev","elev"); toggle("f-no-loft","noloft"); toggle("f-fav","fav");
+$("bar-show").addEventListener("click", function(){ state.fav = true; $("f-fav").setAttribute("aria-pressed","true"); render(); window.scrollTo(0,0); });
+$("bar-clear").addEventListener("click", function(){ favs = {}; saveFavs(); state.fav = false; $("f-fav").setAttribute("aria-pressed","false"); render(); });
+$("list").addEventListener("click", function(e){
+  var b = e.target.closest("[data-fav]"); if(!b) return;
+  var id = b.getAttribute("data-fav");
+  if (favs[id]) delete favs[id]; else favs[id] = 1;
+  saveFavs(); render();
+});
+$("list").addEventListener("error", function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-photo")) e.target.closest(".photo").classList.add("fail");
+}, true);
+["f-ping","f-budget"].forEach(function(id){ $(id).addEventListener("change", render); });
+$("total-n").textContent = DATA.length;
+render();
+</script>
+</body>
+</html>
